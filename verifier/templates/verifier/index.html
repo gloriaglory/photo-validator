@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport AI Validation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 flex min-h-screen font-sans">
+    
+    <!-- Sidebar -->
+    <aside class="w-64 bg-indigo-900 text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center justify-center border-b border-indigo-800">
+            <h1 class="text-2xl font-bold"><i class="fas fa-passport mr-2"></i>PassAI</h1>
+        </div>
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="#" class="block px-4 py-2 bg-indigo-800 rounded-lg hover:bg-indigo-700 transition"><i class="fas fa-home w-6"></i> Dashboard</a>
+            <a href="#" class="block px-4 py-2 rounded-lg hover:bg-indigo-700 transition"><i class="fas fa-history w-6"></i> History</a>
+            <a href="#" class="block px-4 py-2 rounded-lg hover:bg-indigo-700 transition"><i class="fas fa-cog w-6"></i> Settings</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="h-16 bg-white shadow flex items-center justify-between px-6">
+            <h2 class="text-xl font-semibold text-gray-800">Dashboard</h2>
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-600">Admin User</span>
+                <i class="fas fa-user-circle text-2xl text-gray-500"></i>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="p-6 flex-1 overflow-y-auto">
+            
+            <!-- Metrics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow p-6 flex items-center">
+                    <div class="bg-blue-100 p-4 rounded-full text-blue-600 mr-4">
+                        <i class="fas fa-camera text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Total Scans</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ total_scans }}</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow p-6 flex items-center">
+                    <div class="bg-green-100 p-4 rounded-full text-green-600 mr-4">
+                        <i class="fas fa-check-circle text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Passed Scans</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ passed_scans }}</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow p-6 flex items-center">
+                    <div class="bg-red-100 p-4 rounded-full text-red-600 mr-4">
+                        <i class="fas fa-times-circle text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Failed Scans</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ failed_scans }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Upload Form -->
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Upload Passport Photo</h3>
+                    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                        {% csrf_token %}
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:bg-gray-50 transition cursor-pointer" onclick="document.getElementById('file-upload').click()">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-indigo-400 mb-3"></i>
+                            <p class="text-gray-600">Click to upload or drag and drop</p>
+                            <p class="text-xs text-gray-400 mt-1">PNG, JPG, JPEG up to 10MB</p>
+                            <input id="file-upload" type="file" name="document" class="hidden" accept="image/*" required onchange="document.getElementById('file-name').textContent = this.files[0].name">
+                        </div>
+                        <p id="file-name" class="text-sm text-gray-500 text-center"></p>
+                        <button type="submit" class="w-full bg-indigo-600 text-white font-medium py-2 rounded-lg hover:bg-indigo-700 transition shadow">
+                            Analyze Photo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Result Card -->
+                {% if result %}
+                <div class="bg-white rounded-xl shadow p-6 flex flex-col justify-center items-center">
+                    <h3 class="text-lg font-semibold text-gray-800 self-start w-full border-b pb-2 mb-4">Scan Results</h3>
+                    
+                    <div class="relative w-48 h-64 mb-4 rounded-lg overflow-hidden border">
+                        <img src="{{ image_url }}" alt="Uploaded Passport" class="object-cover w-full h-full">
+                        {% if result.status == 'Passed' %}
+                        <div class="absolute top-2 right-2 bg-green-500 text-white rounded-full p-1"><i class="fas fa-check"></i></div>
+                        {% else %}
+                        <div class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1"><i class="fas fa-times"></i></div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="w-full text-center p-3 rounded-lg {% if result.status == 'Passed' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %} font-medium">
+                        {{ result.message }}
+                    </div>
+
+                    <div class="mt-4 w-full grid grid-cols-2 gap-4 text-sm text-gray-600">
+                        <div class="bg-gray-50 p-2 rounded"><strong>Blur Score:</strong> {{ result.blur_score|floatformat:1 }}</div>
+                        <div class="bg-gray-50 p-2 rounded"><strong>Brightness:</strong> {{ result.brightness|floatformat:1 }}</div>
+                        {% if result.pitch != None %}
+                        <div class="bg-gray-50 p-2 rounded"><strong>Pitch:</strong> {{ result.pitch }}°</div>
+                        <div class="bg-gray-50 p-2 rounded"><strong>Yaw:</strong> {{ result.yaw }}°</div>
+                        {% endif %}
+                        {% if result.age %}
+                        <div class="bg-gray-50 p-2 rounded"><strong>Age:</strong> {{ result.age }}</div>
+                        <div class="bg-gray-50 p-2 rounded"><strong>Gender:</strong> {{ result.gender }}</div>
+                        <div class="bg-gray-50 p-2 rounded col-span-2"><strong>Race:</strong> {{ result.race|title }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="bg-white rounded-xl shadow p-6 flex flex-col justify-center items-center text-gray-400">
+                    <i class="fas fa-shield-alt text-6xl mb-4"></i>
+                    <p class="text-lg">Awaiting scan submission</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Scans Table -->
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold text-gray-800">Recent Scans</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-gray-600">
+                        <thead class="bg-gray-50 text-gray-700 uppercase">
+                            <tr>
+                                <th class="px-6 py-3">Photo</th>
+                                <th class="px-6 py-3">Date</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3">Demographics</th>
+                                <th class="px-6 py-3">Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scan in scans %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="px-6 py-4">
+                                    <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                        <img src="/media/{{ scan.image }}" alt="Scan" class="object-cover w-full h-full">
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">{{ scan.created_at|date:"M d, Y H:i" }}</td>
+                                <td class="px-6 py-4">
+                                    {% if scan.status == 'Passed' %}
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-semibold">Passed</span>
+                                    {% elif scan.status == 'Failed' %}
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-semibold">Failed</span>
+                                    {% else %}
+                                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded text-xs font-semibold">Unknown</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 truncate max-w-xs text-xs">
+                                    {% if scan.age %}
+                                    {{ scan.gender }}, {{ scan.age }}, {{ scan.race|title }}
+                                    {% else %}
+                                    <span class="text-gray-400">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 truncate max-w-xs">{{ scan.message }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-gray-500">No scans available yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+Help on class FaceLandmarker in module mediapipe.tasks.python.vision.face_landmarker:
+
+class FFaacceeLLaannddmmaarrkkeerr(builtins.object)
+ |  FaceLandmarker(
+ |      lib: mediapipe.tasks.python.core.serial_dispatcher.SerialDispatcher,
+ |      handle: ctypes.c_void_p,
+ |      dispatcher: mediapipe.tasks.python.core.async_result_dispatcher.AsyncResultDispatcher,
+ |      async_callback: ctypes.CFUNCTYPE.<locals>.CFunctionType
+ |  )
+ |
+ |  Class that performs face landmark detection on images.
+ |
+ |  Methods defined here:
+ |
+ |  ____ddeell____(self)
+ |
+ |  ____eenntteerr____(self)
+ |      Returns `self` upon entering the runtime context.
+ |
+ |  ____eexxiitt____(self, exc_type, exc_value, traceback)
+ |      Shuts down the MediaPipe task instance on exit of the context manager.
+ |
+ |      Args:
+ |        exc_type: The exception type that caused the context manager to exit.
+ |        exc_value: The exception value that caused the context manager to exit.
+ |        traceback: The exception traceback that caused the context manager to
+ |          exit.
+ |
+ |      Raises:
+ |        RuntimeError: If the MediaPipe FaceDetector task failed to close.
+ |
+ |  ____iinniitt____(
+ |      self,
+ |      lib: mediapipe.tasks.python.core.serial_dispatcher.SerialDispatcher,
+ |      handle: ctypes.c_void_p,
+ |      dispatcher: mediapipe.tasks.python.core.async_result_dispatcher.AsyncResultDispatcher,
+ |      async_callback: ctypes.CFUNCTYPE.<locals>.CFunctionType
+ |  )
+ |      Initializes the face landmarker.
+ |
+ |      Args:
+ |        lib: The dispatch library to use for the face landmarker.
+ |        handle: The C pointer to the face landmarker.
+ |        dispatcher: The async result handler for the face landmarker.
+ |        async_callback: The c callback for the face landmarker.
+ |
+ |  cclloossee(self)
+ |      Closes the FaceLandmarker.
+ |
+ |  ddeetteecctt(
+ |      self,
+ |      image: mediapipe.tasks.python.vision.core.image.Image,
+ |      image_processing_options: Optional[mediapipe.tasks.python.vision.core.image_processing_options.ImageProcessingOptions] = None
+ |  ) -> mediapipe.tasks.python.vision.face_landmarker.FaceLandmarkerResult
+ |      Performs face landmark detection on the provided MediaPipe Image.
+ |
+ |      Only use this method when the FaceLandmarker is created with the image
+ |      running mode.
+ |
+ |      Args:
+ |        image: MediaPipe Image.
+ |        image_processing_options: Options for image processing.
+ |
+ |      Returns:
+ |        A face landmarker result object that contains a list of face landmarks.
+ |
+ |      Raises:
+ |        ValueError: If any of the input arguments is invalid.
+ |        RuntimeError: If face landmark detection failed to run.
+ |
+ |  ddeetteecctt__aassyynncc(
+ |      self,
+ |      image: mediapipe.tasks.python.vision.core.image.Image,
+ |      timestamp_ms: int,
+ |      image_processing_options: Optional[mediapipe.tasks.python.vision.core.image_processing_options.ImageProcessingOptions] = None
+ |  ) -> None
+ |      Sends live image data to perform face landmarks detection.
+ |
+ |      The results will be available via the "result_callback" provided in the
+ |      FaceLandmarkerOptions. Only use this method when the FaceLandmarker is
+ |      created with the live stream running mode.
+ |
+ |      Only use this method when the FaceLandmarker is created with the live
+ |      stream running mode. The input timestamps should be monotonically increasing
+ |      for adjacent calls of this method. This method will return immediately after
+ |      the input image is accepted. The results will be available via the
+ |      `result_callback` provided in the `FaceLandmarkerOptions`. The
+ |      `detect_async` method is designed to process live stream data such as
+ |      camera input. To lower the overall latency, face landmarker may drop the
+ |      input images if needed. In other words, it's not guaranteed to have output
+ |      per input image.
+ |
+ |      The `result_callback` provides:
+ |        - The face landmarks detection results.
+ |        - The input image that the face landmarker runs on.
+ |        - The input timestamp in milliseconds.
+ |
+ |      Args:
+ |        image: MediaPipe Image.
+ |        timestamp_ms: The timestamp of the input image in milliseconds.
+ |        image_processing_options: Options for image processing.
+ |
+ |      Raises:
+ |        ValueError: If the current input timestamp is smaller than what the
+ |          face landmarker has already processed.
+ |        RuntimeError: If the face landmark detection failed to run.
+ |
+ |  ddeetteecctt__ffoorr__vviiddeeoo(
+ |      self,
+ |      image: mediapipe.tasks.python.vision.core.image.Image,
+ |      timestamp_ms: int,
+ |      image_processing_options: Optional[mediapipe.tasks.python.vision.core.image_processing_options.ImageProcessingOptions] = None
+ |  ) -> mediapipe.tasks.python.vision.face_landmarker.FaceLandmarkerResult
+ |      Performs face landmarks detection on the provided video frame.
+ |
+ |      Only use this method when the FaceLandmarker is created with the video
+ |      running mode.
+ |
+ |      Only use this method when the FaceLandmarker is created with the video
+ |      running mode. It's required to provide the video frame's timestamp (in
+ |      milliseconds) along with the video frame. The input timestamps should be
+ |      monotonically increasing for adjacent calls of this method.
+ |
+ |      Args:
+ |        image: MediaPipe Image.
+ |        timestamp_ms: The timestamp of the input video frame in milliseconds.
+ |        image_processing_options: Options for image processing.
+ |
+ |      Returns:
+ |        The face landmarks detection results.
+ |
+ |      Raises:
+ |        ValueError: If any of the input arguments is invalid.
+ |        RuntimeError: If face landmarker detection failed to run.
+ |
+ |  ----------------------------------------------------------------------
+ |  Class methods defined here:
+ |
+ |  ccrreeaattee__ffrroomm__mmooddeell__ppaatthh(model_path: str) -> 'FaceLandmarker'
+ |      Creates an `FaceLandmarker` object from a TensorFlow Lite model and the default `FaceLandmarkerOptions`.
+ |
+ |      Note that the created `FaceLandmarker` instance is in image mode, for
+ |      detecting face landmarks on single image inputs.
+ |
+ |      Args:
+ |        model_path: Path to the model.
+ |
+ |      Returns:
+ |        `FaceLandmarker` object that's created from the model file and the
+ |        default `FaceLandmarkerOptions`.
+ |
+ |      Raises:
+ |        ValueError: If failed to create `FaceLandmarker` object from the
+ |          provided file such as invalid file path.
+ |        RuntimeError: If other types of error occurred.
+ |
+ |  ccrreeaattee__ffrroomm__ooppttiioonnss(
+ |      options: mediapipe.tasks.python.vision.face_landmarker.FaceLandmarkerOptions
+ |  ) -> 'FaceLandmarker'
+ |      Creates the `FaceLandmarker` object from face landmarker options.
+ |
+ |      Args:
+ |        options: Options for the face landmarker task.
+ |
+ |      Returns:
+ |        `FaceLandmarker` object that's created from `options`.
+ |
+ |      Raises:
+ |        ValueError: If failed to create `FaceLandmarker` object from
+ |          `FaceLandmarkerOptions` such as missing the model.
+ |        RuntimeError: If other types of error occurred.
+ |
+ |  ----------------------------------------------------------------------
+ |  Data descriptors defined here:
+ |
+ |  ____ddiicctt____
+ |      dictionary for instance variables
+ |
+ |  ____wweeaakkrreeff____
+ |      list of weak references to the object
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes defined here:
+ |
+ |  ____aannnnoottaattiioonnss____ = {'_async_callback': <class 'ctypes.CFUNCTYPE.<locals...
